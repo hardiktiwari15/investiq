@@ -6,7 +6,7 @@ import { AnalyticsApi } from '../services/api'
 import { Badge, Card, Empty, ErrorBox, Notice, Spinner, chartTooltip, sentimentColor } from '../components/ui'
 import { dateTime } from '../utils/format'
 
-const sentColors = { Positive: '#22c55e', Neutral: '#64748b', Negative: '#ef4444' }
+const sentColors = { Positive: '#0E8F5E', Neutral: '#64748b', Negative: '#D23B3B' }
 
 export default function MarketSentiment() {
   const [input, setInput] = useState('')
@@ -17,7 +17,7 @@ export default function MarketSentiment() {
   const dist = data ? Object.entries(data.distribution).map(([name, value]) => ({ name, value })) : []
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Market Sentiment</h1>
+      <h1 className="">Market Sentiment</h1>
       <Card>
         <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); setQuery({ scope: 'portfolio', q: input.trim() }) }}>
           <div className="relative min-w-[200px] flex-1"><Search size={16} className="absolute left-3 top-2.5 text-slate-500" />
@@ -40,8 +40,8 @@ export default function MarketSentiment() {
                 <p className="text-center text-xs text-slate-400">Average score {data.avgScore} · Trend: <b>{data.trend}</b></p>
               </Card>
               <Card title="Sentiment history" className="lg:col-span-2">
-                <div className="h-56" role="img" aria-label="Sentiment history by day"><ResponsiveContainer><BarChart data={data.history}><CartesianGrid stroke="#1f2b45" strokeDasharray="3 3" />
-                  <XAxis dataKey="date" tick={{ fill: '#94a3b8', fontSize: 11 }} tickFormatter={(d) => d.slice(5)} /><YAxis allowDecimals={false} tick={{ fill: '#94a3b8', fontSize: 11 }} /><Tooltip {...chartTooltip} /><Legend />
+                <div className="h-56" role="img" aria-label="Sentiment history by day"><ResponsiveContainer><BarChart data={data.history}><CartesianGrid stroke="#E3E7EC" strokeDasharray="3 3" />
+                  <XAxis dataKey="date" tick={{ fill: '#6B7585', fontSize: 11 }} tickFormatter={(d) => d.slice(5)} /><YAxis allowDecimals={false} tick={{ fill: '#6B7585', fontSize: 11 }} /><Tooltip {...chartTooltip} /><Legend />
                   <Bar dataKey="positive" name="Positive" stackId="a" fill={sentColors.Positive} /><Bar dataKey="neutral" name="Neutral" stackId="a" fill={sentColors.Neutral} /><Bar dataKey="negative" name="Negative" stackId="a" fill={sentColors.Negative} /></BarChart></ResponsiveContainer></div>
               </Card>
             </div>

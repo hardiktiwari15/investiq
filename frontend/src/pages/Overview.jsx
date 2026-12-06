@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { Briefcase, IndianRupee, Layers, Percent, ShieldAlert, TrendingUp } from 'lucide-react'
+import { IndianRupee, Layers, Percent, TrendingUp } from 'lucide-react'
 import useFetch from '../hooks/useFetch'
 import { AnalyticsApi } from '../services/api'
 import { Badge, Card, DataStamp, Empty, ErrorBox, Notice, Spinner, StatCard, chartColors, chartTooltip, riskColor, sentimentColor } from '../components/ui'
@@ -16,28 +16,42 @@ export default function Overview() {
   if (s.stockCount === 0)
     return (
       <div className="space-y-4">
-        <h1 className="text-2xl font-bold">Overview</h1>
-        <Card><Empty>Your portfolio is empty. <Link to="/portfolio" className="text-accent underline">Add your first stock</Link> or import a CSV to see your dashboard.</Empty></Card>
+        <h1>Overview</h1>
+        <Card><Empty>Your portfolio is empty. <Link to="/portfolio" className="font-semibold text-accent underline">Add your first stock</Link> or import a CSV to see your dashboard.</Empty></Card>
       </div>
     )
 
   const returns = s.holdings.filter((h) => h.returnPct !== null).map((h) => ({ name: shortSymbol(h.symbol), value: Number(h.returnPct) }))
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-2">
+      <section className="grid gap-6 rounded-xl bg-navy-950 p-6 text-white sm:p-8 lg:grid-cols-[1.4fr_1fr] lg:items-end">
         <div>
-          <h1 className="text-2xl font-bold">Overview</h1>
-          <p className="text-xs text-slate-400">Prices: delayed{s.pricesAsOf ? ` · oldest price as of ${dateTime(s.pricesAsOf)}` : ''}</p>
+          <p className="text-sm text-white/60">Portfolio value</p>
+          <p className="font-display mt-1 text-5xl font-extrabold tracking-tight sm:text-6xl">{inr(s.currentValue, 0)}</p>
+          <p className="mt-3 text-base">
+            <span className={`font-semibold ${Number(s.profitLoss) >= 0 ? 'text-[#4ADE9F]' : 'text-[#FF8A8A]'}`}>{Number(s.profitLoss) >= 0 ? 'Up' : 'Down'} {inr(Math.abs(Number(s.profitLoss)), 0)} ({pct(s.returnPct)})</span>
+            <span className="text-white/60"> on {inr(s.totalInvestment, 0)} invested</span>
+          </p>
+          <p className="mt-1 text-xs text-white/45">Prices are delayed{s.pricesAsOf ? `, oldest as of ${dateTime(s.pricesAsOf)}` : ''}{s.unpricedCount ? ` · ${s.unpricedCount} stock(s) have no price` : ''}</p>
         </div>
-      </div>
+        <Link to="/risk" className="block rounded-lg bg-white/[0.07] p-4 transition-colors hover:bg-white/10" aria-label={`Risk score ${risk?.score ?? 'unavailable'}. See how it is calculated`}>
+          <div className="flex items-baseline justify-between">
+            <span className="text-sm text-white/60">Risk score</span>
+            <span className="font-display text-3xl font-bold">{risk?.score ?? '—'}<span className="text-base font-medium text-white/50"> / 100</span></span>
+          </div>
+          <div className="relative mt-3 h-2.5 rounded-full" style={{ background: 'linear-gradient(90deg,#0E8F5E 0%,#F5A524 55%,#D23B3B 100%)' }}>
+            {risk?.score != null && <span className="absolute -top-1.5 h-5 w-1.5 -translate-x-1/2 rounded-full bg-white shadow" style={{ left: `${Math.min(100, Math.max(0, risk.score))}%` }} />}
+          </div>
+          <div className="mt-1.5 flex justify-between text-[11px] text-white/45"><span>Low</span><span>Moderate</span><span>High</span></div>
+          <p className="mt-2 text-sm text-white/80">{risk?.category || 'Not enough data'} · see why</p>
+        </Link>
+      </section>
       {warnings?.map((w) => <Notice key={w} kind="warn">{w}</Notice>)}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Total investment" value={inr(s.totalInvestment, 0)} icon={IndianRupee} />
-        <StatCard label="Current value" value={inr(s.currentValue, 0)} icon={Briefcase} sub={s.unpricedCount ? `${s.unpricedCount} unpriced` : undefined} />
-        <StatCard label="Profit / loss" value={inr(s.profitLoss, 0)} valueClass={tone(s.profitLoss)} icon={TrendingUp} />
+        <StatCard label="Profit or loss" value={inr(s.profitLoss, 0)} valueClass={tone(s.profitLoss)} icon={TrendingUp} />
         <StatCard label="Overall return" value={pct(s.returnPct)} valueClass={tone(s.returnPct)} icon={Percent} />
-        <StatCard label="Risk score" value={risk?.score ?? '—'} sub={risk?.category} icon={ShieldAlert} />
         <StatCard label="Stocks held" value={s.stockCount} icon={Layers} />
       </div>
 
@@ -48,14 +62,14 @@ export default function Overview() {
               <ResponsiveContainer>
                 <AreaChart data={performance}>
                   <defs>
-                    <linearGradient id="pv" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#7c6cff" stopOpacity={0.5} /><stop offset="100%" stopColor="#7c6cff" stopOpacity={0} /></linearGradient>
+                    <linearGradient id="pv" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#0F6E73" stopOpacity={0.5} /><stop offset="100%" stopColor="#0F6E73" stopOpacity={0} /></linearGradient>
                   </defs>
-                  <CartesianGrid stroke="#1f2b45" strokeDasharray="3 3" />
-                  <XAxis dataKey="date" tick={{ fill: '#94a3b8', fontSize: 11 }} tickFormatter={(d) => d.slice(5)} minTickGap={30} />
-                  <YAxis tick={{ fill: '#94a3b8', fontSize: 11 }} width={70} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} domain={['auto', 'auto']} />
+                  <CartesianGrid stroke="#E3E7EC" strokeDasharray="3 3" />
+                  <XAxis dataKey="date" tick={{ fill: '#6B7585', fontSize: 11 }} tickFormatter={(d) => d.slice(5)} minTickGap={30} />
+                  <YAxis tick={{ fill: '#6B7585', fontSize: 11 }} width={70} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} domain={['auto', 'auto']} />
                   <Tooltip {...chartTooltip} formatter={(v) => inr(v)} />
-                  <Area type="monotone" dataKey="value" name="Value" stroke="#7c6cff" fill="url(#pv)" strokeWidth={2} />
-                  <Area type="stepAfter" dataKey="invested" name="Invested" stroke="#3b82f6" fill="none" strokeDasharray="4 4" />
+                  <Area type="monotone" dataKey="value" name="Value" stroke="#0F6E73" fill="url(#pv)" strokeWidth={2} />
+                  <Area type="stepAfter" dataKey="invested" name="Invested" stroke="#F5A524" fill="none" strokeDasharray="4 4" />
                   <Legend />
                 </AreaChart>
               </ResponsiveContainer>
@@ -75,11 +89,11 @@ export default function Overview() {
           <div className="h-64" role="img" aria-label="Return by stock">
             <ResponsiveContainer>
               <BarChart data={returns} layout="vertical" margin={{ left: 10 }}>
-                <CartesianGrid stroke="#1f2b45" strokeDasharray="3 3" horizontal={false} />
-                <XAxis type="number" tick={{ fill: '#94a3b8', fontSize: 11 }} unit="%" />
-                <YAxis type="category" dataKey="name" tick={{ fill: '#94a3b8', fontSize: 11 }} width={70} />
+                <CartesianGrid stroke="#E3E7EC" strokeDasharray="3 3" horizontal={false} />
+                <XAxis type="number" tick={{ fill: '#6B7585', fontSize: 11 }} unit="%" />
+                <YAxis type="category" dataKey="name" tick={{ fill: '#6B7585', fontSize: 11 }} width={70} />
                 <Tooltip {...chartTooltip} formatter={(v) => `${v.toFixed(2)}%`} />
-                <Bar dataKey="value" radius={4}>{returns.map((r, i) => <Cell key={i} fill={r.value >= 0 ? '#22c55e' : '#ef4444'} />)}</Bar>
+                <Bar dataKey="value" radius={4}>{returns.map((r, i) => <Cell key={i} fill={r.value >= 0 ? '#0E8F5E' : '#D23B3B'} />)}</Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>

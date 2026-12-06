@@ -47,7 +47,7 @@ export default function Portfolio() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">My Portfolio</h1>
+        <h1 className="">My Portfolio</h1>
         <div className="flex flex-wrap gap-2">
           <button className="btn-ghost" onClick={() => setModal({ type: 'import' })}><Upload size={16} /> Import CSV</button>
           <button className="btn-ghost" onClick={download}><Download size={16} /> Report</button>

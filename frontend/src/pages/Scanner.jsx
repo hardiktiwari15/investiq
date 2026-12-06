@@ -28,7 +28,7 @@ export default function Scanner() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Stock Scanner</h1>
+      <h1 className="">Stock Scanner</h1>
       <Card title="Filters">
         <form onSubmit={run} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="sm:col-span-2 lg:col-span-4"><Field label="Symbols (optional, comma separated, max 30)" htmlFor="symbols">

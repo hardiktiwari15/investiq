@@ -4,12 +4,18 @@ export default {
   theme: {
     extend: {
       colors: {
-        navy: { 950: '#070d1a', 900: '#0b1220', 800: '#111a2e', 700: '#1a2640', 600: '#243352' },
-        gain: '#22c55e',
-        loss: '#ef4444',
-        accent: { DEFAULT: '#7c6cff', blue: '#3b82f6' },
+        // light "paper" theme: navy-* names are kept so existing classes resolve to the new tokens
+        navy: { 950: '#0C2B2E', 900: '#EDF0F2', 800: '#FFFFFF', 700: '#F3F5F7', 600: '#D9DEE4' },
+        slate: { 100: '#101828', 200: '#1B2433', 300: '#344054', 400: '#5B6677', 500: '#7A8494' },
+        gain: '#0E8F5E',
+        loss: '#D23B3B',
+        gold: '#F5A524',
+        accent: { DEFAULT: '#0F6E73', blue: '#4F5BD5' },
       },
-      fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+      fontFamily: {
+        sans: ['"Instrument Sans"', 'system-ui', 'sans-serif'],
+        display: ['"Bricolage Grotesque"', '"Instrument Sans"', 'system-ui', 'sans-serif'],
+      },
     },
   },
   plugins: [],

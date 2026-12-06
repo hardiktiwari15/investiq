@@ -24,7 +24,7 @@ export default function SettingsPage() {
   }
   return (
     <div className="max-w-xl space-y-6">
-      <h1 className="text-2xl font-bold">Settings</h1>
+      <h1 className="">Settings</h1>
       <Card title="Profile">
         <form onSubmit={save} noValidate className="space-y-4">
           <Field label="Email" htmlFor="semail"><input id="semail" className="input opacity-60" value={user.email} disabled /></Field>

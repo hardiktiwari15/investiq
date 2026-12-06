@@ -25,7 +25,7 @@ export default function Watchlist() {
   }
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Watchlist</h1>
+      <h1 className="">Watchlist</h1>
       <Card title="Track a stock">
         <form onSubmit={add} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]" noValidate>
           <Field label="Symbol" htmlFor="wsym"><StockSearchBox id="wsym" value={f.symbol} onChange={(v) => setF({ ...f, symbol: v })} onPick={(h) => setF({ ...f, symbol: h.symbol })} /></Field>

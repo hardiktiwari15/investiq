@@ -26,7 +26,7 @@ export default function Alerts() {
   }
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-2"><h1 className="text-2xl font-bold">Alerts</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2"><h1 className="">Alerts</h1>
         <button className="btn-ghost" onClick={check}><BellRing size={16} /> Check now</button></div>
       {msg && <p role="status" className="text-sm text-slate-300">{msg}</p>}
       <p className="text-xs text-slate-400">Alerts are checked automatically about every 15 minutes against delayed prices, and are never triggered by stale stored prices. You are also notified when your portfolio loss passes your threshold (Settings) and when strongly negative news appears about your holdings.</p>
