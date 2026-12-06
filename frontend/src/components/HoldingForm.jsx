@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { validateHolding } from '../utils/validation'
 import { errorMessage } from '../utils/format'
 import { ErrorBox, Field } from './ui'
@@ -7,12 +7,13 @@ import { MarketApi } from '../services/api'
 
 const empty = { symbol: '', companyName: '', quantity: '', avgBuyPrice: '', purchaseDate: '', sector: '' }
 
-export default function HoldingForm({ initial, onSubmit, onCancel }) {
-  const [f, setF] = useState(initial ? { ...empty, ...initial } : empty)
+export default function HoldingForm({ initial, prefill, onSubmit, onCancel }) {
+  const [f, setF] = useState(initial ? { ...empty, ...initial } : prefill ? { ...empty, ...prefill } : empty)
   const [errors, setErrors] = useState({})
   const [serverError, setServerError] = useState(null)
   const [busy, setBusy] = useState(false)
   const [quote, setQuote] = useState(null)
+  useEffect(() => { if (prefill?.symbol) MarketApi.quote(prefill.symbol).then(setQuote).catch(() => {}) }, [prefill?.symbol])
   const pick = async (h) => {
     setF((p) => ({ ...p, symbol: h.symbol, companyName: h.name, sector: p.sector || h.sector || '' }))
     setQuote(null)

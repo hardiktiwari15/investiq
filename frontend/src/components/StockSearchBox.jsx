@@ -6,7 +6,7 @@ import { MarketApi } from '../services/api'
  * Text input with a stock-name typeahead (NSE/BSE via the backend).
  * `value`/`onChange` is the raw text, so typing a symbol by hand always still works. `onPick(hit)` fires when a result is chosen.
  */
-export default function StockSearchBox({ id, value, onChange, onPick, searchTerm, placeholder = 'Search a stock, e.g. Tata, Reliance' }) {
+export default function StockSearchBox({ id, value, onChange, onPick, searchTerm, ariaLabel, placeholder = 'Search a stock, e.g. Tata, Reliance' }) {
   const [hits, setHits] = useState([])
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -39,7 +39,7 @@ export default function StockSearchBox({ id, value, onChange, onPick, searchTerm
   return (
     <div ref={box} className="relative">
       <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden />
-      <input id={id} className="input !pl-9" autoComplete="off" placeholder={placeholder} value={value}
+      <input id={id} aria-label={ariaLabel} className="input !pl-9" autoComplete="off" placeholder={placeholder} value={value}
         onChange={(e) => { onChange(e.target.value); setOpen(true) }} onFocus={() => setOpen(true)}
         onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false) }} />
       {busy && <Loader2 size={15} className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-slate-500" aria-hidden />}

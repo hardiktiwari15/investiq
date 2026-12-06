@@ -38,6 +38,7 @@ public class OutlookService {
         PortfolioSummary s = portfolio.summary(userId);
         List<String> notes = new ArrayList<>();
         Map<String, Double> values = new LinkedHashMap<>();
+        if (s.holdings().isEmpty()) return marketOutlook(notes);
         for (HoldingView h : s.holdings()) {
             BigDecimal v = h.currentValue() != null ? h.currentValue() : h.invested();
             values.merge(h.symbol(), v.doubleValue(), Double::sum);
@@ -58,6 +59,23 @@ public class OutlookService {
         if (sentimentScore == null) notes.add(sentimentWarning != null ? sentimentWarning : "No news articles available for sentiment.");
         Double vol = risk.analyze(userId).portfolioVolatilityPct();
         return compute(values, closes, sentimentScore, vol, notes);
+    }
+
+    /** No holdings yet: show the outlook for the overall Indian market (Nifty 50) instead of an empty page. */
+    private OutlookReport marketOutlook(List<String> notes) {
+        notes.add("You have no holdings yet, so this outlook is for the overall market (Nifty 50). Add stocks to get one for your portfolio.");
+        Optional<ChartData> c = market.chart(MarketDataService.BENCHMARK);
+        if (c.isEmpty()) {
+            notes.add("Nifty 50 price history is unavailable right now.");
+            return compute(Map.of(MarketDataService.BENCHMARK, 1.0), Map.of(), null, null, notes);
+        }
+        List<Double> closes = c.get().candles().stream().map(Candle::close).toList();
+        Double sentimentScore = null;
+        SentimentResponse sr = sentiment.search(null);
+        if (!sr.articles().isEmpty()) sentimentScore = sr.avgScore();
+        else notes.add(sr.warning() != null ? sr.warning() : "No news articles available for sentiment.");
+        Double vol = closes.size() > 30 ? Indicators.annualVolatility(Indicators.returns(closes)) * 100 : null;
+        return compute(Map.of(MarketDataService.BENCHMARK, 1.0), Map.of(MarketDataService.BENCHMARK, closes), sentimentScore, vol, notes);
     }
 
     public static OutlookReport compute(Map<String, Double> values, Map<String, List<Double>> closes, Double sentimentScore,

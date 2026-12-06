@@ -4,6 +4,7 @@ import useFetch from '../hooks/useFetch'
 import { PortfolioApi } from '../services/api'
 import { Badge, Card, DataStamp, Empty, ErrorBox, Modal, Notice, Spinner } from '../components/ui'
 import HoldingForm from '../components/HoldingForm'
+import StockSearchBox from '../components/StockSearchBox'
 import { errorMessage, inr, num, pct, shortSymbol, tone } from '../utils/format'
 
 export default function Portfolio() {
@@ -61,8 +62,8 @@ export default function Portfolio() {
           <Notice>{data.priceNote}</Notice>
           <Card>
             <div className="mb-4 grid gap-3 sm:grid-cols-3">
-              <div className="relative"><Search size={16} className="absolute left-3 top-2.5 text-slate-500" />
-                <input aria-label="Search stocks" className="input pl-9" placeholder="Search symbol or company" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+              <StockSearchBox ariaLabel="Search stocks" value={q} onChange={setQ} placeholder="Search your stocks, or find a new one (e.g. Tata) to add"
+                onPick={(h) => { setQ(''); setModal({ type: 'add', prefill: { symbol: h.symbol, companyName: h.name, sector: h.sector || '' } }) }} />
               <select aria-label="Filter by sector" className="input" value={sector} onChange={(e) => setSector(e.target.value)}>
                 <option value="">All sectors</option>{sectors.map((s) => <option key={s}>{s}</option>)}
               </select>
@@ -107,7 +108,7 @@ export default function Portfolio() {
           </Card>
         </>
       )}
-      {modal?.type === 'add' && <Modal title="Add stock" onClose={() => setModal(null)}><HoldingForm onCancel={() => setModal(null)} onSubmit={async (d) => { await PortfolioApi.add(d); done() }} /></Modal>}
+      {modal?.type === 'add' && <Modal title="Add stock" onClose={() => setModal(null)}><HoldingForm prefill={modal.prefill} onCancel={() => setModal(null)} onSubmit={async (d) => { await PortfolioApi.add(d); done() }} /></Modal>}
       {modal?.type === 'edit' && <Modal title={`Edit ${shortSymbol(modal.holding.symbol)}`} onClose={() => setModal(null)}>
         <HoldingForm initial={{ ...modal.holding, quantity: String(modal.holding.quantity), avgBuyPrice: String(modal.holding.avgBuyPrice), sector: modal.holding.sector || '', companyName: modal.holding.companyName || '' }}
           onCancel={() => setModal(null)} onSubmit={async (d) => { await PortfolioApi.update(modal.holding.id, d); done() }} /></Modal>}
