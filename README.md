@@ -3,7 +3,7 @@
 
 Full-stack app: React + Tailwind + Recharts frontend, Java 21 / Spring Boot 3 / JWT backend, MySQL.
 
-**GitHub URL:** https://github.com/hardiktiwari15/investiq  **Live URL:** _not deployed yet_
+**GitHub URL:** https://github.com/hardiktiwari15/investiq  **Live URL:** https://frontend-production-859993d7.up.railway.app  **API health:** https://backend-production-8bb5e7b4.up.railway.app/actuator/health
 
 ## Features
 Auth (register/login/JWT/BCrypt), portfolio CRUD, CSV import with preview and report, P/L and return calculations, dashboard with charts,

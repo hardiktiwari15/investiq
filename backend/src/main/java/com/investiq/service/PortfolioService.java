@@ -133,7 +133,7 @@ public class PortfolioService {
     public static HoldingView view(StockHolding h, QuoteView q) {
         BigDecimal invested = h.getQuantity().multiply(h.getAvgBuyPrice()).setScale(2, RoundingMode.HALF_UP);
         if (q == null || q.price() == null) {
-            return new HoldingView(h.getId(), h.getSymbol(), h.getCompanyName(), h.getSector(), h.getQuantity(), h.getAvgBuyPrice(),
+            return new HoldingView(h.getId(), h.getSymbol(), h.getCompanyName(), com.investiq.util.SectorMap.resolve(h.getSector(), h.getSymbol()), h.getQuantity(), h.getAvgBuyPrice(),
                     h.getPurchaseDate(), invested, null, null, null, null, null, null, "UNAVAILABLE");
         }
         BigDecimal cv = h.getQuantity().multiply(q.price()).setScale(2, RoundingMode.HALF_UP);
@@ -141,7 +141,7 @@ public class PortfolioService {
         BigDecimal ret = invested.signum() == 0 ? null
                 : pl.divide(invested, 6, RoundingMode.HALF_UP).multiply(BigDecimal.valueOf(100)).setScale(2, RoundingMode.HALF_UP);
         return new HoldingView(h.getId(), h.getSymbol(), h.getCompanyName() != null ? h.getCompanyName() : q.companyName(),
-                h.getSector(), h.getQuantity(), h.getAvgBuyPrice(), h.getPurchaseDate(), invested,
+                com.investiq.util.SectorMap.resolve(h.getSector(), h.getSymbol()), h.getQuantity(), h.getAvgBuyPrice(), h.getPurchaseDate(), invested,
                 q.price(), cv, pl, ret, q.changePct(), q.asOf(), q.status());
     }
 
