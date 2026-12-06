@@ -63,8 +63,8 @@ public class SentimentService {
 
     private List<MarketNews> fetch(String text) {
         warnings.remove();
-        // "v2|" invalidates older cached rows that were stored before the relevance filter existed
-        String key = "v2|" + text.toLowerCase(Locale.ROOT);
+        // "v3|" invalidates older cached rows that were stored before the relevance filter existed
+        String key = "v3|" + text.toLowerCase(Locale.ROOT);
         if (key.length() > 120) key = key.substring(0, 120);
         Optional<MarketNews> latest = newsRepo.findFirstByQueryKeyOrderByFetchedAtDesc(key);
         boolean fresh = latest.isPresent() && latest.get().getFetchedAt().isAfter(LocalDateTime.now(ZoneOffset.UTC).minusMinutes(ttlMinutes));
@@ -114,7 +114,7 @@ public class SentimentService {
     /** Keeps only articles whose title or description actually mention the searched company. */
     static boolean mentions(NewsProvider.Article a, String term) {
         String hay = ((a.title() == null ? "" : a.title()) + " " + (a.description() == null ? "" : a.description())).toLowerCase(Locale.ROOT);
-        return hay.contains(term);
+        return java.util.regex.Pattern.compile("(?<![\\p{L}\\p{N}-])" + java.util.regex.Pattern.quote(term) + "(?![\\p{L}\\p{N}])").matcher(hay).find();
     }
 
     SentimentResponse build(List<MarketNews> rows, String warning) {
