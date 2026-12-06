@@ -29,10 +29,20 @@ public class GNewsProvider implements NewsProvider {
 
     @Override public boolean isConfigured() { return apiKey != null && !apiKey.isBlank(); }
 
+    private static final long MIN_GAP_MS = 1200; // GNews free plan allows about one request per second
+    private long lastCallMs = 0;
+
+    private synchronized void throttle() throws InterruptedException {
+        long wait = lastCallMs + MIN_GAP_MS - System.currentTimeMillis();
+        if (wait > 0) Thread.sleep(wait);
+        lastCallMs = System.currentTimeMillis();
+    }
+
     @Override
     public List<Article> search(String query, int max) throws NewsException {
         if (!isConfigured()) throw new NewsException("News API key is not configured (set NEWS_API_KEY)");
         try {
+            throttle();
             String body = client.get().uri(b -> b.path("/api/v4/search").queryParam("q", query).queryParam("lang", "en")
                     .queryParam("max", Math.min(max, 10)).queryParam("sortby", "publishedAt").queryParam("apikey", apiKey).build())
                     .retrieve().body(String.class);

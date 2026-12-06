@@ -12,7 +12,7 @@ technical scanner (RSI, SMA20/50 crossover, volume, 52-week range, 1M performanc
 
 ## Data honesty
 - Prices come from Yahoo Finance's public endpoint and are **delayed**; the UI never calls them live. If the provider fails, the last stored price is shown as "Last stored price", or "No price". Nothing is invented.
-- News needs a GNews API key (`NEWS_API_KEY`). Without it the app says so and shows no news.
+- News needs a GNews API key (`NEWS_API_KEY`). Without it the app says so and shows no news. On GNews's free plan articles arrive about 12 hours late and requests are limited to ~1/second (the backend spaces them out) and ~100/day, so news is cached for 30 minutes.
 - Sentiment is an automated word-list method and can be wrong. Outlook and risk are estimates, not advice.
 - Yahoo's public endpoint is unofficial and may change or rate-limit; swap `MarketDataProvider` for a licensed provider for production.
 
