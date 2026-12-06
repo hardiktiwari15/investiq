@@ -20,9 +20,9 @@ export function StatCard({ label, value, sub, valueClass = '', icon: Icon }) {
     <div className="card">
       <div className="flex items-start justify-between">
         <p className="text-xs font-medium uppercase tracking-wide text-slate-400">{label}</p>
-        {Icon && <Icon size={16} className="text-slate-500" aria-hidden />}
+        {Icon && <span className="grid h-8 w-8 place-items-center rounded-lg bg-accent/15 text-accent"><Icon size={16} aria-hidden /></span>}
       </div>
-      <p className={`mt-2 text-xl font-semibold sm:text-2xl ${valueClass}`}>{value}</p>
+      <p className={`mt-2 text-xl font-bold tracking-tight sm:text-2xl ${valueClass}`}>{value}</p>
       {sub && <p className="mt-1 text-xs text-slate-400">{sub}</p>}
     </div>
   )

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { AnalyticsApi } from '../services/api'
+import StockSearchBox from '../components/StockSearchBox'
 import { Badge, Card, Empty, ErrorBox, Field, Notice, Spinner } from '../components/ui'
 import { errorMessage, num, pct, shortSymbol, tone } from '../utils/format'
 
@@ -31,7 +32,9 @@ export default function Scanner() {
       <Card title="Filters">
         <form onSubmit={run} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="sm:col-span-2 lg:col-span-4"><Field label="Symbols (optional, comma separated, max 30)" htmlFor="symbols">
-            <input id="symbols" className="input" placeholder="Leave empty to scan your holdings + watchlist (or a NIFTY sample)" value={f.symbols} onChange={set('symbols')} /></Field></div>
+            <StockSearchBox id="symbols" value={f.symbols} searchTerm={f.symbols.split(/[\s,]+/).pop()} placeholder="Search a stock by name to add it, or leave empty to scan your holdings + watchlist"
+              onChange={(v) => setF((p) => ({ ...p, symbols: v }))}
+              onPick={(h) => setF((p) => ({ ...p, symbols: p.symbols.replace(/[^\s,]*$/, '') + h.symbol + ', ' }))} /></Field></div>
           {num_('rsiMin', 'RSI(14) min', 'e.g. 0')}{num_('rsiMax', 'RSI(14) max', 'e.g. 30 = oversold')}
           <Field label="SMA20/SMA50 crossover (last 5 days)" htmlFor="crossover"><select id="crossover" className="input" value={f.crossover} onChange={set('crossover')}>
             <option value="">Any</option><option value="GOLDEN">Golden cross (bullish)</option><option value="DEATH">Death cross (bearish)</option></select></Field>

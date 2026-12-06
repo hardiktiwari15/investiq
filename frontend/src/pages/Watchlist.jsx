@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Trash2 } from 'lucide-react'
 import useFetch from '../hooks/useFetch'
 import { WatchApi } from '../services/api'
+import StockSearchBox from '../components/StockSearchBox'
 import { Card, DataStamp, Empty, ErrorBox, Field, Spinner } from '../components/ui'
 import { errorMessage, inr, pct, shortSymbol, tone } from '../utils/format'
 
@@ -27,7 +28,7 @@ export default function Watchlist() {
       <h1 className="text-2xl font-bold">Watchlist</h1>
       <Card title="Track a stock">
         <form onSubmit={add} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]" noValidate>
-          <Field label="Symbol" htmlFor="wsym"><input id="wsym" className="input" placeholder="e.g. INFY" value={f.symbol} onChange={(e) => setF({ ...f, symbol: e.target.value })} /></Field>
+          <Field label="Symbol" htmlFor="wsym"><StockSearchBox id="wsym" value={f.symbol} onChange={(v) => setF({ ...f, symbol: v })} onPick={(h) => setF({ ...f, symbol: h.symbol })} /></Field>
           <Field label="Target price (₹, optional)" htmlFor="wtarget"><input id="wtarget" type="number" step="any" className="input" value={f.targetPrice} onChange={(e) => setF({ ...f, targetPrice: e.target.value })} /></Field>
           <div className="flex items-end"><button className="btn-primary w-full">Add</button></div>
         </form>

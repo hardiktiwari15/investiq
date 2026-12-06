@@ -46,7 +46,7 @@ class ApiIntegrationTest {
         when(news.isConfigured()).thenReturn(true);
         when(news.search(anyString(), anyInt())).thenReturn(List.of(
                 new NewsProvider.Article("Reliance profit surges to record", "Strong growth", "TestWire", "https://news.test/" + UUID.randomUUID(), LocalDateTime.now().minusHours(2)),
-                new NewsProvider.Article("Shares plunge on fraud probe", null, "TestWire", "https://news.test/" + UUID.randomUUID(), LocalDateTime.now().minusHours(3))));
+                new NewsProvider.Article("Reliance shares plunge on fraud probe", null, "TestWire", "https://news.test/" + UUID.randomUUID(), LocalDateTime.now().minusHours(3))));
     }
 
     private String register(String email) throws Exception {

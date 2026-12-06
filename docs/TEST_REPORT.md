@@ -1,6 +1,6 @@
 # Test report (6 Dec 2026)
-- Backend: `mvn test` -> 63 tests, 0 failures (JUnit 5, Mockito, MockMvc integration on H2 in MySQL mode).
-- Frontend: `npm test` -> 17 tests, 0 failures (Vitest + React Testing Library). `npm run build` succeeds.
+- Backend: `mvn test` -> 64 tests, 0 failures (JUnit 5, Mockito, MockMvc integration on H2 in MySQL mode).
+- Frontend: `npm test` -> 18 tests, 0 failures (Vitest + React Testing Library). `npm run build` succeeds.
 - Production check (Railway: MySQL 8 + Spring Boot + static React build): Flyway migrations applied, `/actuator/health` UP,
   register, login, add holding and portfolio summary worked against real delayed Yahoo Finance prices.
   A real Chromium session logged in through the deployed UI over CORS; Overview, Risk Analysis, Portfolio, Sentiment and Scanner pages loaded with no console errors.

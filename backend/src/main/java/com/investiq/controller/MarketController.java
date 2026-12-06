@@ -17,7 +17,11 @@ import java.util.*;
 @RequestMapping("/api/market")
 public class MarketController {
     private final MarketDataService market;
-    public MarketController(MarketDataService market) { this.market = market; }
+    private final com.investiq.market.StockSearchService stocks;
+    public MarketController(MarketDataService market, com.investiq.market.StockSearchService stocks) { this.market = market; this.stocks = stocks; }
+
+    @GetMapping("/search")
+    public List<com.investiq.market.StockSearchService.StockHit> search(@RequestParam("q") String q) { return stocks.search(q); }
 
     @GetMapping("/quote/{symbol}")
     public QuoteView quote(@PathVariable String symbol) { return market.quoteOrThrow(symbol); }

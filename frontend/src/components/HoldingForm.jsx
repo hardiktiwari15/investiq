@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { validateHolding } from '../utils/validation'
 import { errorMessage } from '../utils/format'
 import { ErrorBox, Field } from './ui'
+import StockSearchBox from './StockSearchBox'
+import { MarketApi } from '../services/api'
 
 const empty = { symbol: '', companyName: '', quantity: '', avgBuyPrice: '', purchaseDate: '', sector: '' }
 
@@ -10,6 +12,12 @@ export default function HoldingForm({ initial, onSubmit, onCancel }) {
   const [errors, setErrors] = useState({})
   const [serverError, setServerError] = useState(null)
   const [busy, setBusy] = useState(false)
+  const [quote, setQuote] = useState(null)
+  const pick = async (h) => {
+    setF((p) => ({ ...p, symbol: h.symbol, companyName: h.name, sector: p.sector || h.sector || '' }))
+    setQuote(null)
+    try { setQuote(await MarketApi.quote(h.symbol)) } catch { /* price hint is optional */ }
+  }
   const set = (k) => (e) => setF((p) => ({ ...p, [k]: e.target.value }))
 
   const submit = async (e) => {
@@ -38,7 +46,11 @@ export default function HoldingForm({ initial, onSubmit, onCancel }) {
   return (
     <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Field label="Stock symbol" error={errors.symbol} htmlFor="symbol">
-        <input id="symbol" className="input" placeholder="e.g. RELIANCE" value={f.symbol} onChange={set('symbol')} />
+        <StockSearchBox id="symbol" value={f.symbol} onChange={(v) => { setQuote(null); setF((p) => ({ ...p, symbol: v })) }} onPick={pick} />
+        {quote?.price != null && (
+          <p className="mt-1.5 text-xs text-slate-400">Current price (delayed): <span className="font-medium text-slate-200">₹{Number(quote.price).toLocaleString('en-IN')}</span>{' '}
+            <button type="button" className="text-accent underline" onClick={() => setF((p) => ({ ...p, avgBuyPrice: String(quote.price) }))}>use as buy price</button></p>
+        )}
       </Field>
       <Field label="Company name" htmlFor="companyName">
         <input id="companyName" className="input" placeholder="Reliance Industries" value={f.companyName} onChange={set('companyName')} />

@@ -63,7 +63,8 @@ public class SentimentService {
 
     private List<MarketNews> fetch(String text) {
         warnings.remove();
-        String key = text.toLowerCase(Locale.ROOT);
+        // "v2|" invalidates older cached rows that were stored before the relevance filter existed
+        String key = "v2|" + text.toLowerCase(Locale.ROOT);
         if (key.length() > 120) key = key.substring(0, 120);
         Optional<MarketNews> latest = newsRepo.findFirstByQueryKeyOrderByFetchedAtDesc(key);
         boolean fresh = latest.isPresent() && latest.get().getFetchedAt().isAfter(LocalDateTime.now(ZoneOffset.UTC).minusMinutes(ttlMinutes));
@@ -81,7 +82,9 @@ public class SentimentService {
 
     private void refresh(String key, String text) throws NewsException {
         LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
+        String term = relevanceTerm(text);
         for (NewsProvider.Article a : provider.search(text, 10)) {
+            if (term != null && !mentions(a, term)) continue;
             if (a.url().length() > 700 || newsRepo.findFirstByQueryKeyAndUrl(key, a.url()).isPresent()) continue;
             MarketNews n = new MarketNews();
             n.setQueryKey(key);
@@ -97,6 +100,21 @@ public class SentimentService {
             s.setNews(n); s.setLabel(r.label()); s.setScore(BigDecimal.valueOf(r.score())); s.setMethod(SentimentAnalyzer.METHOD);
             sentimentRepo.save(s);
         }
+    }
+
+    private static final String GENERIC_QUERY = "indian stock market";
+
+    /** Main word of a company/symbol query, e.g. "Reliance Industries Limited" -> "reliance". Null for the generic market query. */
+    static String relevanceTerm(String text) {
+        String t = text == null ? "" : text.trim().toLowerCase(Locale.ROOT);
+        if (t.isEmpty() || t.equals(GENERIC_QUERY)) return null;
+        return t.split("[\\s,.]+")[0];
+    }
+
+    /** Keeps only articles whose title or description actually mention the searched company. */
+    static boolean mentions(NewsProvider.Article a, String term) {
+        String hay = ((a.title() == null ? "" : a.title()) + " " + (a.description() == null ? "" : a.description())).toLowerCase(Locale.ROOT);
+        return hay.contains(term);
     }
 
     SentimentResponse build(List<MarketNews> rows, String warning) {

@@ -22,7 +22,7 @@ export default function AppLayout() {
       <aside className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-navy-600/60 bg-navy-950 transition-transform lg:static lg:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'}`}>
         <div className="flex items-center justify-between px-5 py-5">
           <div className="flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-accent to-accent-blue"><Activity size={18} /></span>
+            <span className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-accent to-accent-blue shadow-lg shadow-accent/30"><Activity size={18} /></span>
             <span className="text-lg font-bold tracking-tight">InvestIQ</span>
           </div>
           <button className="lg:hidden" onClick={() => setOpen(false)} aria-label="Close menu"><X size={20} /></button>
@@ -30,7 +30,7 @@ export default function AppLayout() {
         <nav className="flex-1 space-y-1 px-3" aria-label="Main">
           {nav.map(({ to, label, icon: Icon, end }) => (
             <NavLink key={to} to={to} end={end} onClick={() => setOpen(false)}
-              className={({ isActive }) => `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${isActive ? 'bg-accent/15 text-white' : 'text-slate-400 hover:bg-navy-800 hover:text-slate-200'}`}>
+              className={({ isActive }) => `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${isActive ? 'bg-gradient-to-r from-accent/25 to-transparent text-white shadow-[inset_3px_0_0_0_#7c6cff]' : 'text-slate-400 hover:bg-navy-800 hover:text-slate-200'}`}>
               <Icon size={18} /> {label}
             </NavLink>
           ))}

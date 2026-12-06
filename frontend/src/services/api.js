@@ -43,6 +43,10 @@ export const PortfolioApi = {
   confirm: (rows) => api.post('/api/portfolio/import/confirm', { rows }).then((r) => r.data),
   report: () => api.get('/api/portfolio/report.csv', { responseType: 'blob' }).then((r) => r.data),
 }
+export const MarketApi = {
+  search: (q) => api.get('/api/market/search', { params: { q } }).then((r) => r.data),
+  quote: (symbol) => api.get(`/api/market/quote/${encodeURIComponent(symbol)}`).then((r) => r.data),
+}
 export const AnalyticsApi = {
   dashboard: () => api.get('/api/dashboard').then((r) => r.data),
   risk: () => api.get('/api/risk').then((r) => r.data),

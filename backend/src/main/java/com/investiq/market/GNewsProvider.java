@@ -43,7 +43,7 @@ public class GNewsProvider implements NewsProvider {
         if (!isConfigured()) throw new NewsException("News API key is not configured (set NEWS_API_KEY)");
         try {
             throttle();
-            String body = client.get().uri(b -> b.path("/api/v4/search").queryParam("q", query).queryParam("lang", "en")
+            String body = client.get().uri(b -> b.path("/api/v4/search").queryParam("q", query.contains("\"") ? query : "\"" + query + "\"").queryParam("lang", "en").queryParam("country", "in")
                     .queryParam("max", Math.min(max, 10)).queryParam("sortby", "publishedAt").queryParam("apikey", apiKey).build())
                     .retrieve().body(String.class);
             return parse(mapper.readTree(body));
